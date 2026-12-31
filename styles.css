@@ -81,7 +81,8 @@ button{font:inherit;cursor:pointer}
 .final-kicker{text-align:center;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;font-size:.8rem;margin:0}
 #final-score{text-align:center;font-size:3.4rem;font-weight:900;color:var(--gold);margin:6px 0 0;line-height:1}
 #final-detail{text-align:center;color:var(--muted);margin:10px 0 0}
-#final-verdict{text-align:center;font-size:1.1rem;font-weight:700;margin:12px 0 18px}
+#final-verdict{text-align:center;font-size:1.25rem;font-weight:850;color:var(--gold2);margin:12px 0 18px}
+.verdict-next{display:block;font-size:.9rem;font-weight:600;color:var(--muted);margin-top:6px}
 #form-name label{display:block;margin-bottom:8px;color:var(--muted)}
 .name-row{display:flex;gap:10px}
 .name-row input{

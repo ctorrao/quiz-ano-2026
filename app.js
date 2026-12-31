@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const TOTAL = 15, TEMPO = 20, SCORES_KEY = "quiz-ano-2026-scores";
+const TOTAL = 15, TEMPO = 20, SCORES_KEY = "quiz-ano-2026-scores", NAME_KEY = "quiz-ano-2026-nome";
 
 let perguntas = [], atual = 0, pontos = 0, acertos = 0, respondidas = 0;
 let timer = null, tempoRestante = TEMPO, inicioPergunta = 0, bloqueado = false;
@@ -67,7 +67,7 @@ function novoJogo() {
   const nPt = Math.random() < 0.5 ? 7 : 8;
   perguntas = shuffle(pt.slice(0, nPt).concat(mundo.slice(0, TOTAL - nPt)));
   atual = 0; pontos = 0; acertos = 0; respondidas = 0;
-  usouFifty = false; usouTrocar = false; guardado = false; nomeJogador = "";
+  usouFifty = false; usouTrocar = false; guardado = false;
   $("btn-fifty").disabled = false;
   $("btn-swap").disabled = false;
   show("view-quiz");
@@ -166,17 +166,33 @@ function usarTrocar() {
   if (candidatas.length) perguntas[atual] = candidatas[Math.floor(Math.random() * candidatas.length)];
   mostrarPergunta();
 }
+const RANKING = [
+  { min: 2150, titulo: "👑 Lenda de 2026" },
+  { min: 1950, titulo: "🏆 Mestre de 2026" },
+  { min: 1650, titulo: "📡 Perito de 2026" },
+  { min: 1350, titulo: "📰 Especialista de 2026" },
+  { min: 1050, titulo: "🎙️ Conhecedor de 2026" },
+  { min: 750, titulo: "☕ Espectador atento" },
+  { min: 450, titulo: "🗞️ Leitor de títulos" },
+  { min: 0, titulo: "📺 Principiante das notícias" }
+];
+function rankingDe(pts) {
+  const i = RANKING.findIndex((r) => pts >= r.min);
+  const nivel = RANKING.length - i;
+  const seguinte = i > 0 ? RANKING[i - 1] : null;
+  return { nivel, titulo: RANKING[i].titulo, seguinte, faltam: seguinte ? seguinte.min - pts : 0 };
+}
 function fimDoJogo() {
   show("view-final");
   $("final-score").textContent = pontos + " pts";
   $("final-detail").textContent = acertos + " de " + TOTAL + " respostas certas";
-  const r = acertos / TOTAL;
-  $("final-verdict").textContent =
-    r >= 0.9 ? "🏆 Memória de elefante! Dominaste 2026." :
-    r >= 0.7 ? "🎉 Excelente! Estiveste atento ao ano." :
-    r >= 0.5 ? "👏 Nada mau! 2026 teve muito que se lhe diga." :
-    r >= 0.3 ? "🙂 Foi um ano cheio… tenta outra vez!" :
-               "😅 2026 passou a correr. Nova tentativa?";
+  const rank = rankingDe(pontos);
+  $("final-verdict").innerHTML = "Nível " + rank.nivel + " · " + rank.titulo +
+    (rank.seguinte
+      ? '<span class="verdict-next">Faltam-te ' + rank.faltam + " pts para " + rank.seguinte.titulo + "</span>"
+      : '<span class="verdict-next">Nível máximo atingido! 🎆</span>');
+  nomeJogador = localStorage.getItem(NAME_KEY) || "";
+  $("input-name").value = nomeJogador;
   $("form-name").hidden = !entraTop10();
   renderScores($("final-scores"));
   fogosArtificio();
@@ -184,6 +200,9 @@ function fimDoJogo() {
 
 /* ---------- Partilhar imagem (story 1080×1920) ---------- */
 async function partilharImagem() {
+  const nomeInput = $("input-name").value.trim();
+  if (nomeInput) { nomeJogador = nomeInput; localStorage.setItem(NAME_KEY, nomeJogador); }
+  else if (!nomeJogador) nomeJogador = localStorage.getItem(NAME_KEY) || "";
   const c = document.createElement("canvas");
   c.width = 1080; c.height = 1920;
   const x = c.getContext("2d");
@@ -196,7 +215,7 @@ async function partilharImagem() {
     x.beginPath(); x.arc(Math.random() * 1080, Math.random() * 1920, Math.random() * 2.4 + 0.6, 0, 7); x.fill();
   }
   // fogos simples
-  for (const [cx, cy, cor] of [[220, 330, "#f5c542"], [860, 260, "#5b8cff"], [540, 520, "#ff7ab6"], [150, 1500, "#2ecc71"], [930, 1560, "#f5c542"]]) {
+  for (const [cx, cy, cor] of [[200, 280, "#f5c542"], [880, 240, "#5b8cff"], [540, 450, "#ff7ab6"]]) {
     x.strokeStyle = cor; x.lineWidth = 5; x.globalAlpha = 0.9;
     for (let i = 0; i < 18; i++) {
       const a = i / 18 * Math.PI * 2, r1 = 34, r2 = 105 + Math.random() * 45;
@@ -210,25 +229,32 @@ async function partilharImagem() {
   x.textAlign = "center";
   x.fillStyle = "#f4f6ff";
   x.font = "800 84px system-ui, sans-serif";
-  x.fillText("🎆 Quiz do Ano", 540, 760);
+  x.fillText("🎆 Quiz do Ano", 540, 690);
   x.fillStyle = "#f5c542";
   x.font = "900 190px system-ui, sans-serif";
-  x.fillText("2026", 540, 950);
+  x.fillText("2026", 540, 875);
   if (nomeJogador) {
     x.fillStyle = "#aab3d6"; x.font = "600 58px system-ui, sans-serif";
-    x.fillText(nomeJogador, 540, 1080);
+    x.fillText(nomeJogador, 540, 990);
   }
   x.fillStyle = "#ffffff"; x.font = "900 150px system-ui, sans-serif";
-  x.fillText(pontos + " pts", 540, 1280);
+  x.fillText(pontos + " pts", 540, 1175);
   x.fillStyle = "#aab3d6"; x.font = "600 60px system-ui, sans-serif";
-  x.fillText(acertos + " de " + TOTAL + " respostas certas", 540, 1380);
-  x.font = "500 44px system-ui, sans-serif";
-  x.fillText("Portugal e o Mundo · passagem de ano", 540, 1760);
+  x.fillText(acertos + " de " + TOTAL + " respostas certas", 540, 1275);
+  const rank = rankingDe(pontos);
+  x.fillStyle = "#f5c542"; x.font = "800 64px system-ui, sans-serif";
+  x.fillText("Nível " + rank.nivel + " · " + rank.titulo, 540, 1395);
+  x.fillStyle = "#aab3d6"; x.font = "500 44px system-ui, sans-serif";
+  x.fillText("Portugal e o Mundo · passagem de ano", 540, 1585);
+  x.fillStyle = "#f5c542"; x.font = "800 54px system-ui, sans-serif";
+  x.fillText("Joga também:", 540, 1695);
+  x.font = "900 58px system-ui, sans-serif";
+  x.fillText("ctorrao.github.io/quiz-ano-2026", 540, 1780);
 
   const blob = await new Promise((res) => c.toBlob(res, "image/png"));
   const file = new File([blob], "quiz-ano-2026.png", { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "Quiz do Ano 2026", text: "Fiz " + pontos + " pontos no Quiz do Ano 2026! 🎆" }); return; }
+    try { await navigator.share({ files: [file], title: "Quiz do Ano 2026", text: "Fiz " + pontos + " pontos no Quiz do Ano 2026! 🎆 Joga também: https://ctorrao.github.io/quiz-ano-2026/" }); return; }
     catch (e) { if (e.name === "AbortError") return; }
   }
   const a = document.createElement("a");
@@ -284,6 +310,7 @@ $("form-name").addEventListener("submit", (e) => {
   if (guardado) return;
   guardado = true;
   nomeJogador = $("input-name").value.trim();
+  if (nomeJogador) localStorage.setItem(NAME_KEY, nomeJogador);
   guardarScore(nomeJogador);
   $("form-name").hidden = true;
   renderScores($("final-scores"));
