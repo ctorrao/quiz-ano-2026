@@ -76,10 +76,15 @@ function novoJogo() {
   show("view-quiz");
   mostrarPergunta();
 }
-function atualizarStreak() {
+function atualizarStreak(destacar) {
   const el = $("q-streak");
   el.hidden = sequencia < 2;
   el.textContent = "🔥 ×" + sequencia;
+  if (destacar && sequencia >= 2) {
+    el.classList.remove("pop", "pop-big");
+    void el.offsetWidth;
+    el.classList.add(sequencia === 2 ? "pop-big" : "pop");
+  }
 }
 function mostrarPergunta() {
   bloqueado = false;
@@ -153,7 +158,7 @@ function responder(btn) {
     else b.classList.add("dim");
   }
   $("q-score").textContent = pontos + " pts";
-  atualizarStreak();
+  atualizarStreak(acertou);
   const fb = $("q-feedback");
   fb.innerHTML =
     '<div class="fb-title">' + (acertou ? "✅ Certo!" : (btn ? "❌ Não foi desta." : "⏰ Acabou o tempo!")) +

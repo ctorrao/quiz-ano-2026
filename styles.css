@@ -116,4 +116,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:18px}
 .rank-nome{overflow:hidden;text-overflow:ellipsis}
 .rank-pts{white-space:nowrap;font-size:.88em;opacity:.85}
 
-.q-streak{color:#ffb347;font-weight:850}
+.q-streak{color:#ffb347;font-weight:850;display:inline-block}
+.q-streak.pop{animation:streak-pop .45s ease}
+.q-streak.pop-big{animation:streak-pop-big .8s ease}
+@keyframes streak-pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes streak-pop-big{0%{transform:scale(.4);opacity:0}45%{transform:scale(1.7)}70%{transform:scale(.92)}100%{transform:scale(1);opacity:1}}
