@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <canvas id="fireworks" aria-hidden="true"></canvas>
@@ -28,6 +28,7 @@
       <li>🏆 O teu <strong>top 10</strong> fica guardado neste telemóvel.</li>
     </ul>
     <button id="btn-start" class="primary" type="button">Começar o quiz</button>
+    <button id="install-hint" class="install-hint" type="button" hidden></button>
     <div id="start-scores"></div>
   </section>
 
@@ -74,7 +75,30 @@
 
   <footer>Feito para a passagem de ano · funciona offline depois de instalado</footer>
 </main>
-<script src="perguntas.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<dialog id="install-dialog" class="install-dialog">
+  <h2>📲 Instalar como app</h2>
+  <p class="install-intro">Instala o quiz no ecrã principal do telemóvel: abre como uma app normal, em ecrã inteiro e funciona offline. Não ocupa quase espaço e não precisa de loja de apps.</p>
+  <section>
+    <h3>🤖 Android (Chrome)</h3>
+    <ol>
+      <li>Abre <b>ctorrao.github.io/quiz-ano-2026</b> no <b>Chrome</b> (não dentro do WhatsApp/Instagram).</li>
+      <li>Toca no menu <b>⋮</b> no canto superior direito.</li>
+      <li>Escolhe <b>Instalar app</b> (ou <b>Adicionar ao ecrã principal</b>).</li>
+      <li>Confirma em <b>Instalar</b>. O ícone 🎆 aparece no ecrã principal.</li>
+    </ol>
+  </section>
+  <section>
+    <h3>🍎 iPhone (Safari)</h3>
+    <ol>
+      <li>Abre <b>ctorrao.github.io/quiz-ano-2026</b> no <b>Safari</b> (não dentro do WhatsApp/Instagram).</li>
+      <li>Toca no botão <b>Partilhar</b> (quadrado com seta para cima; pode estar no menu <b>⋯</b>).</li>
+      <li>Desliza e escolhe <b>Adicionar ao ecrã principal</b>.</li>
+      <li>Deixa <b>Abrir como app web</b> ativado e toca em <b>Adicionar</b>. O ícone 🎆 aparece no ecrã principal.</li>
+    </ol>
+  </section>
+  <button id="install-close" class="primary" type="button">Percebi</button>
+</dialog>
+<script src="perguntas.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

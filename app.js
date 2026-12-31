@@ -316,4 +316,22 @@ $("form-name").addEventListener("submit", (e) => {
   renderScores($("final-scores"));
 });
 renderScores($("start-scores"));
+(function dicaInstalar() {
+  const instalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (instalada) return;
+  const ua = navigator.userAgent;
+  const hint = $("install-hint");
+  if (/iPhone|iPad|iPod/.test(ua)) {
+    hint.innerHTML = "📲 Para instalares como app: toca em <b>Partilhar</b> e depois em <b>Adicionar ao ecrã principal</b>.";
+  } else if (/Android/.test(ua)) {
+    hint.innerHTML = "📲 Para instalares como app: menu <b>⋮</b> do Chrome → <b>Instalar app</b> / <b>Adicionar ao ecrã principal</b>.";
+  } else {
+    hint.innerHTML = "📲 No telemóvel, podes instalar como app a partir do menu do browser (<b>Instalar app</b> / <b>Adicionar ao ecrã principal</b>).";
+  }
+  hint.innerHTML += " <b>Ver como →</b>";
+  hint.hidden = false;
+  hint.addEventListener("click", () => { const d = $("install-dialog"); d.showModal(); d.scrollTop = 0; });
+  $("install-close").addEventListener("click", () => $("install-dialog").close());
+  $("install-dialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+})();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
