@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id);
 const TOTAL = 15, TEMPO = 20, SCORES_KEY = "quiz-ano-2026-scores", NAME_KEY = "quiz-ano-2026-nome";
 
 let perguntas = [], atual = 0, pontos = 0, acertos = 0, respondidas = 0;
+let sequencia = 0, melhorSequencia = 0;
 let timer = null, tempoRestante = TEMPO, inicioPergunta = 0, bloqueado = false;
 let usouFifty = false, usouTrocar = false, nomeJogador = "", guardado = false;
 let audioCtx = null;
@@ -38,7 +39,7 @@ function lerScores() {
 }
 function guardarScore(nome) {
   const scores = lerScores();
-  scores.push({ nome: nome || "Anónimo", pontos, acertos, total: TOTAL, data: new Date().toISOString().slice(0, 10) });
+  scores.push({ nome: nome || "Anónimo", pontos, acertos, total: TOTAL, sequencia: melhorSequencia, data: new Date().toISOString().slice(0, 10) });
   scores.sort((a, b) => b.pontos - a.pontos);
   localStorage.setItem(SCORES_KEY, JSON.stringify(scores.slice(0, 10)));
 }
@@ -68,15 +69,21 @@ function novoJogo() {
   const mundo = shuffle(PERGUNTAS.filter((q) => q.ambito === "Mundo"));
   const nPt = Math.random() < 0.5 ? 7 : 8;
   perguntas = shuffle(pt.slice(0, nPt).concat(mundo.slice(0, TOTAL - nPt)));
-  atual = 0; pontos = 0; acertos = 0; respondidas = 0;
+  atual = 0; pontos = 0; acertos = 0; respondidas = 0; sequencia = 0; melhorSequencia = 0;
   usouFifty = false; usouTrocar = false; guardado = false;
   $("btn-fifty").disabled = false;
   $("btn-swap").disabled = false;
   show("view-quiz");
   mostrarPergunta();
 }
+function atualizarStreak() {
+  const el = $("q-streak");
+  el.hidden = sequencia < 2;
+  el.textContent = "🔥 ×" + sequencia;
+}
 function mostrarPergunta() {
   bloqueado = false;
+  atualizarStreak();
   const q = perguntas[atual];
   $("q-progress").textContent = "Pergunta " + (atual + 1) + "/" + TOTAL;
   $("q-score").textContent = pontos + " pts";
@@ -126,12 +133,17 @@ function responder(btn) {
   const q = perguntas[atual];
   const acertou = !!(btn && btn.dataset.certa);
   let ganhos = 0;
+  let bonusStreak = 0;
   if (acertou) {
     acertos += 1;
-    ganhos = 100 + Math.round(50 * Math.max(0, tempoRestante) / TEMPO);
+    sequencia += 1;
+    melhorSequencia = Math.max(melhorSequencia, sequencia);
+    bonusStreak = sequencia >= 5 ? 20 : sequencia >= 3 ? 10 : 0;
+    ganhos = 100 + Math.round(50 * Math.max(0, tempoRestante) / TEMPO) + bonusStreak;
     pontos += ganhos;
     beep(880, 0.18); vibrar(40);
   } else {
+    sequencia = 0;
     beep(220, 0.25); vibrar([60, 40, 60]);
   }
   for (const b of $("q-options").children) {
@@ -141,10 +153,12 @@ function responder(btn) {
     else b.classList.add("dim");
   }
   $("q-score").textContent = pontos + " pts";
+  atualizarStreak();
   const fb = $("q-feedback");
   fb.innerHTML =
     '<div class="fb-title">' + (acertou ? "✅ Certo!" : (btn ? "❌ Não foi desta." : "⏰ Acabou o tempo!")) +
-    (ganhos ? ' <span class="fb-points">+' + ganhos + " pts</span>" : "") + "</div>" +
+    (ganhos ? ' <span class="fb-points">+' + ganhos + " pts</span>" : "") +
+    (bonusStreak ? ' <span class="fb-points">🔥 ×' + sequencia + " (+" + bonusStreak + ")</span>" : sequencia >= 2 ? ' <span class="fb-points">🔥 ×' + sequencia + "</span>" : "") + "</div>" +
     "<div>" + escapeHtml(q.contexto) + "</div>";
   fb.hidden = false;
   $("lifelines").hidden = true;
@@ -169,13 +183,13 @@ function usarTrocar() {
   mostrarPergunta();
 }
 const RANKING = [
-  { min: 2150, titulo: "👑 Lenda de 2026" },
-  { min: 1950, titulo: "🏆 Mestre de 2026" },
-  { min: 1650, titulo: "📡 Perito de 2026" },
-  { min: 1350, titulo: "📰 Especialista de 2026" },
-  { min: 1050, titulo: "🎙️ Conhecedor de 2026" },
-  { min: 750, titulo: "☕ Espectador atento" },
-  { min: 450, titulo: "🗞️ Leitor de títulos" },
+  { min: 2380, titulo: "👑 Lenda de 2026" },
+  { min: 2160, titulo: "🏆 Mestre de 2026" },
+  { min: 1830, titulo: "📡 Perito de 2026" },
+  { min: 1490, titulo: "📰 Especialista de 2026" },
+  { min: 1160, titulo: "🎙️ Conhecedor de 2026" },
+  { min: 830, titulo: "☕ Espectador atento" },
+  { min: 500, titulo: "🗞️ Leitor de títulos" },
   { min: 0, titulo: "📺 Principiante das notícias" }
 ];
 function rankingDe(pts) {
@@ -188,7 +202,7 @@ function mostrarResultado(kicker) {
   show("view-final");
   $("final-kicker").textContent = kicker;
   $("final-score").textContent = pontos + " pts";
-  $("final-detail").textContent = acertos + " de " + TOTAL + " respostas certas";
+  $("final-detail").textContent = acertos + " de " + TOTAL + " respostas certas" + (melhorSequencia >= 2 ? " · 🔥 ×" + melhorSequencia : "");
   const rank = rankingDe(pontos);
   $("final-verdict").innerHTML = "Nível " + rank.nivel + " · " + rank.titulo +
     (rank.seguinte
@@ -201,7 +215,7 @@ function renderRanking() {
   const atual = rankingDe(pontos).nivel;
   const items = [...RANKING].reverse().map((r, i) => {
     const nivel = i + 1;
-    const max = i < RANKING.length - 1 ? [...RANKING].reverse()[i + 1].min - 1 : 2250;
+    const max = i < RANKING.length - 1 ? [...RANKING].reverse()[i + 1].min - 1 : 2490;
     return '<li class="' + (nivel === atual ? "rank-atual" : "") + '"><span class="rank-nome"><b>' + nivel + "</b> · " + r.titulo + '</span><span class="rank-pts">' + r.min + "–" + max + "</span></li>";
   }).join("");
   $("final-ranking").innerHTML = '<div class="scores ranking"><h3>🎖️ Níveis do ranking</h3><ul>' + items + "</ul></div>";
@@ -216,7 +230,7 @@ function fimDoJogo() {
 }
 function abrirResultado(s) {
   if (!s) return;
-  pontos = s.pontos; acertos = s.acertos;
+  pontos = s.pontos; acertos = s.acertos; melhorSequencia = s.sequencia || 0; sequencia = 0;
   nomeJogador = s.nome && s.nome !== "Anónimo" ? s.nome : "";
   $("input-name").value = nomeJogador;
   $("form-name").hidden = true;
@@ -268,7 +282,7 @@ async function partilharImagem() {
   x.fillStyle = "#ffffff"; x.font = "900 150px system-ui, sans-serif";
   x.fillText(pontos + " pts", 540, 1175);
   x.fillStyle = "#aab3d6"; x.font = "600 60px system-ui, sans-serif";
-  x.fillText(acertos + " de " + TOTAL + " respostas certas", 540, 1275);
+  x.fillText(acertos + " de " + TOTAL + " respostas certas" + (melhorSequencia >= 2 ? " · 🔥 ×" + melhorSequencia : ""), 540, 1275);
   const rank = rankingDe(pontos);
   x.fillStyle = "#aab3d6"; x.font = "700 52px system-ui, sans-serif";
   x.fillText("Nível " + rank.nivel, 540, 1380);

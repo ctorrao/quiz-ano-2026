@@ -16,7 +16,7 @@ Depois de instalada funciona offline.
 ## Como se joga
 
 - 15 perguntas sorteadas de um banco maior (metade Portugal, metade Mundo), sem repetir dentro do mesmo jogo.
-- 20 segundos por pergunta; 100 pontos por acerto, até +50 de bónus de rapidez.
+- 20 segundos por pergunta; 100 pontos por acerto, até +50 de bónus de rapidez e bónus de sequência (🔥 +10 a partir de 3 acertos seguidos, +20 a partir de 5; máximo 2490 pts).
 - Duas ajudas por jogo: **50:50** e **trocar pergunta**.
 - Depois de cada resposta, uma frase de contexto sobre o acontecimento.
 - Top 10 guardado localmente no telemóvel (nome opcional, só se entrares no top 10).

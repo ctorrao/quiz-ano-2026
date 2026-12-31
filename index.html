@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <canvas id="fireworks" aria-hidden="true"></canvas>
@@ -24,6 +24,7 @@
     <ul class="rules">
       <li>⏱️ <strong>20 segundos</strong> por pergunta — responder rápido dá bónus.</li>
       <li>⭐ <strong>100 pontos</strong> por acerto, até <strong>+50</strong> de rapidez.</li>
+      <li>🔥 Acertos seguidos dão bónus: <strong>+10</strong> a partir de 3, <strong>+20</strong> a partir de 5.</li>
       <li>🛟 Duas ajudas: <strong>50:50</strong> e <strong>trocar pergunta</strong>.</li>
       <li>🏆 O teu <strong>top 10</strong> fica guardado neste telemóvel.</li>
     </ul>
@@ -35,7 +36,7 @@
   <section id="view-quiz" class="card" hidden>
     <div class="quiz-top">
       <span id="q-progress">Pergunta 1/15</span>
-      <span id="q-score">0 pts</span>
+      <span id="q-streak" class="q-streak" hidden></span><span id="q-score">0 pts</span>
     </div>
     <div class="timer-track"><div id="timer-bar"></div></div>
     <div class="q-meta"><span id="q-scope" class="chip"></span><span id="q-cat" class="chip chip-cat"></span><span id="q-time"></span></div>
@@ -100,7 +101,7 @@
   </section>
   <button id="install-close" class="primary" type="button">Percebi</button>
 </dialog>
-<script src="perguntas.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="perguntas.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
