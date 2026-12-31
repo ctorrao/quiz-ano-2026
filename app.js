@@ -242,8 +242,10 @@ async function partilharImagem() {
   x.fillStyle = "#aab3d6"; x.font = "600 60px system-ui, sans-serif";
   x.fillText(acertos + " de " + TOTAL + " respostas certas", 540, 1275);
   const rank = rankingDe(pontos);
-  x.fillStyle = "#f5c542"; x.font = "800 64px system-ui, sans-serif";
-  x.fillText("Nível " + rank.nivel + " · " + rank.titulo, 540, 1395);
+  x.fillStyle = "#aab3d6"; x.font = "700 52px system-ui, sans-serif";
+  x.fillText("Nível " + rank.nivel, 540, 1380);
+  x.fillStyle = "#f5c542"; x.font = "800 72px system-ui, sans-serif";
+  x.fillText(rank.titulo, 540, 1475);
   x.fillStyle = "#aab3d6"; x.font = "500 44px system-ui, sans-serif";
   x.fillText("Portugal e o Mundo · passagem de ano", 540, 1585);
   x.fillStyle = "#f5c542"; x.font = "800 54px system-ui, sans-serif";
