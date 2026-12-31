@@ -266,10 +266,8 @@ async function partilharImagem() {
   x.fillText(rank.titulo, 540, 1475);
   x.fillStyle = "#aab3d6"; x.font = "500 44px system-ui, sans-serif";
   x.fillText("Portugal e o Mundo · passagem de ano", 540, 1585);
-  x.fillStyle = "#f5c542"; x.font = "800 54px system-ui, sans-serif";
-  x.fillText("Joga também:", 540, 1695);
-  x.font = "900 58px system-ui, sans-serif";
-  x.fillText("ctorrao.github.io/quiz-ano-2026", 540, 1780);
+  x.fillStyle = "#8b93b8"; x.font = "600 40px system-ui, sans-serif";
+  x.fillText("Joga também: ctorrao.github.io/quiz-ano-2026", 540, 1720);
 
   const blob = await new Promise((res) => c.toBlob(res, "image/png"));
   const file = new File([blob], "quiz-ano-2026.png", { type: "image/png" });
