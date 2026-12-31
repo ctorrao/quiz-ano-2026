@@ -65,6 +65,19 @@ button{font:inherit;cursor:pointer}
 #q-feedback .fb-points{color:var(--gold);font-weight:800}
 .quiz-actions{display:flex;gap:10px;margin-top:18px}
 .quiz-actions .primary{flex:1}
+.lifelines{margin-top:26px;padding-top:18px;border-top:1px dashed rgba(245,197,66,.35)}
+.lifelines-title{margin:0 0 10px;text-align:center;color:var(--gold);font-weight:850;letter-spacing:.06em;text-transform:uppercase;font-size:.85rem}
+.lifelines-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lifeline{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:linear-gradient(180deg,rgba(245,197,66,.22),rgba(245,197,66,.1));
+  border:2px solid var(--gold);color:var(--text);
+  padding:16px 10px;border-radius:16px;
+}
+.lifeline:active{transform:scale(.98)}
+.lifeline:disabled{opacity:.3;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.04)}
+.lifeline-icon{font-size:1.5rem;font-weight:900;color:var(--gold2);line-height:1}
+.lifeline-label{font-size:.85rem;font-weight:700;color:var(--muted)}
 .final-kicker{text-align:center;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;font-size:.8rem;margin:0}
 #final-score{text-align:center;font-size:3.4rem;font-weight:900;color:var(--gold);margin:6px 0 0;line-height:1}
 #final-detail{text-align:center;color:var(--muted);margin:10px 0 0}

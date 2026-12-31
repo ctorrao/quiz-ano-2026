@@ -1,5 +1,5 @@
 // Service worker: cache da app shell para funcionar offline.
-const CACHE = "quiz-ano-2026-v1";
+const CACHE = "quiz-ano-2026-v2";
 const SHELL = [".", "index.html", "styles.css", "app.js", "perguntas.js", "manifest.webmanifest", "icons/icon.svg"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

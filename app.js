@@ -83,8 +83,7 @@ function mostrarPergunta() {
   $("q-text").textContent = q.pergunta;
   $("q-feedback").hidden = true;
   $("btn-next").hidden = true;
-  $("btn-fifty").hidden = false;
-  $("btn-swap").hidden = false;
+  $("lifelines").hidden = false;
 
   const opcoes = shuffle(q.opcoes.map((texto, i) => ({ texto, certa: i === q.correta })));
   const box = $("q-options");
@@ -146,8 +145,7 @@ function responder(btn) {
     (ganhos ? ' <span class="fb-points">+' + ganhos + " pts</span>" : "") + "</div>" +
     "<div>" + escapeHtml(q.contexto) + "</div>";
   fb.hidden = false;
-  $("btn-fifty").hidden = true;
-  $("btn-swap").hidden = true;
+  $("lifelines").hidden = true;
   $("btn-next").hidden = false;
   $("btn-next").textContent = atual === TOTAL - 1 ? "Ver resultado 🎆" : "Seguinte →";
 }

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <canvas id="fireworks" aria-hidden="true"></canvas>
@@ -42,9 +42,14 @@
     <div id="q-options"></div>
     <div id="q-feedback" hidden></div>
     <div class="quiz-actions">
-      <button id="btn-fifty" class="ghost" type="button">🛟 50:50</button>
-      <button id="btn-swap" class="ghost" type="button">🔄 Trocar</button>
       <button id="btn-next" class="primary" type="button" hidden>Seguinte →</button>
+    </div>
+    <div class="lifelines" id="lifelines">
+      <p class="lifelines-title">🛟 Ajudas</p>
+      <div class="lifelines-row">
+        <button id="btn-fifty" class="lifeline" type="button"><span class="lifeline-icon">50:50</span><span class="lifeline-label">Eliminar duas erradas</span></button>
+        <button id="btn-swap" class="lifeline" type="button"><span class="lifeline-icon">🔄</span><span class="lifeline-label">Trocar pergunta</span></button>
+      </div>
     </div>
   </section>
 
@@ -69,7 +74,7 @@
 
   <footer>Feito para a passagem de ano · funciona offline depois de instalado</footer>
 </main>
-<script src="perguntas.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="perguntas.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
