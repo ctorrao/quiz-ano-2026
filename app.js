@@ -195,6 +195,16 @@ function mostrarResultado(kicker) {
       ? '<span class="verdict-next">Faltam-te ' + rank.faltam + " pts para " + rank.seguinte.titulo + "</span>"
       : '<span class="verdict-next">Nível máximo atingido! 🎆</span>');
   renderScores($("final-scores"));
+  renderRanking();
+}
+function renderRanking() {
+  const atual = rankingDe(pontos).nivel;
+  const items = [...RANKING].reverse().map((r, i) => {
+    const nivel = i + 1;
+    const max = i < RANKING.length - 1 ? [...RANKING].reverse()[i + 1].min - 1 : 2250;
+    return '<li class="' + (nivel === atual ? "rank-atual" : "") + '"><span>Nível ' + nivel + " · " + r.titulo + '</span><span class="rank-pts">' + r.min + "–" + max + " pts</span></li>";
+  }).join("");
+  $("final-ranking").innerHTML = '<div class="scores ranking"><h3>🎖️ Níveis do ranking</h3><ul>' + items + "</ul></div>";
 }
 function fimDoJogo() {
   nomeJogador = localStorage.getItem(NAME_KEY) || "";
