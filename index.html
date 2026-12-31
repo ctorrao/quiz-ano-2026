@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <canvas id="fireworks" aria-hidden="true"></canvas>
@@ -55,7 +55,7 @@
   </section>
 
   <section id="view-final" class="card" hidden>
-    <p class="final-kicker">Resultado final</p>
+    <p class="final-kicker" id="final-kicker">Resultado final</p>
     <p id="final-score"></p>
     <p id="final-detail"></p>
     <p id="final-verdict"></p>
@@ -69,6 +69,7 @@
     <div class="final-actions">
       <button id="btn-share" class="primary" type="button">📤 Partilhar imagem</button>
       <button id="btn-again" class="ghost" type="button">🔁 Jogar outra vez</button>
+      <button id="btn-back" class="ghost" type="button" hidden>← Voltar ao início</button>
     </div>
     <div id="final-scores"></div>
   </section>
@@ -98,7 +99,7 @@
   </section>
   <button id="install-close" class="primary" type="button">Percebi</button>
 </dialog>
-<script src="perguntas.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="perguntas.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

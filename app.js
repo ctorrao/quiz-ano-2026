@@ -52,9 +52,11 @@ function renderScores(el) {
     el.innerHTML = '<div class="scores"><h3>🏆 Top 10 neste telemóvel</h3><p class="empty">Ainda sem resultados. Sê o primeiro!</p></div>';
     return;
   }
-  const items = scores.map((s) =>
-    "<li><b>" + escapeHtml(s.nome) + "</b> — " + s.pontos + " pts (" + s.acertos + "/" + s.total + ")</li>").join("");
-  el.innerHTML = '<div class="scores"><h3>🏆 Top 10 neste telemóvel</h3><ol>' + items + "</ol></div>";
+  const items = scores.map((s, i) =>
+    '<li><button class="score-item" type="button" data-score="' + i + '"><b>' + escapeHtml(s.nome) + "</b> — " + s.pontos + " pts (" + s.acertos + "/" + s.total + ') <span class="score-open">abrir ›</span></button></li>').join("");
+  el.innerHTML = '<div class="scores"><h3>🏆 Top 10 neste telemóvel</h3><ol>' + items + '</ol><p class="scores-hint">Toca num resultado para o abrir e partilhar a imagem.</p></div>';
+  el.querySelectorAll("[data-score]").forEach((b) =>
+    b.addEventListener("click", () => abrirResultado(lerScores()[Number(b.dataset.score)])));
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -182,8 +184,9 @@ function rankingDe(pts) {
   const seguinte = i > 0 ? RANKING[i - 1] : null;
   return { nivel, titulo: RANKING[i].titulo, seguinte, faltam: seguinte ? seguinte.min - pts : 0 };
 }
-function fimDoJogo() {
+function mostrarResultado(kicker) {
   show("view-final");
+  $("final-kicker").textContent = kicker;
   $("final-score").textContent = pontos + " pts";
   $("final-detail").textContent = acertos + " de " + TOTAL + " respostas certas";
   const rank = rankingDe(pontos);
@@ -191,11 +194,26 @@ function fimDoJogo() {
     (rank.seguinte
       ? '<span class="verdict-next">Faltam-te ' + rank.faltam + " pts para " + rank.seguinte.titulo + "</span>"
       : '<span class="verdict-next">Nível máximo atingido! 🎆</span>');
+  renderScores($("final-scores"));
+}
+function fimDoJogo() {
   nomeJogador = localStorage.getItem(NAME_KEY) || "";
   $("input-name").value = nomeJogador;
   $("form-name").hidden = !entraTop10();
-  renderScores($("final-scores"));
+  $("btn-back").hidden = true;
+  mostrarResultado("Resultado final");
   fogosArtificio();
+}
+function abrirResultado(s) {
+  if (!s) return;
+  pontos = s.pontos; acertos = s.acertos;
+  nomeJogador = s.nome && s.nome !== "Anónimo" ? s.nome : "";
+  $("input-name").value = nomeJogador;
+  $("form-name").hidden = true;
+  guardado = true;
+  $("btn-back").hidden = false;
+  const data = s.data ? new Date(s.data + "T12:00:00").toLocaleDateString("pt-PT") : "";
+  mostrarResultado("Resultado guardado" + (data ? " · " + data : "") + (nomeJogador ? " · " + nomeJogador : ""));
 }
 
 /* ---------- Partilhar imagem (story 1080×1920) ---------- */
@@ -300,6 +318,7 @@ function fogosArtificio() {
 /* ---------- Arranque ---------- */
 $("btn-start").addEventListener("click", novoJogo);
 $("btn-again").addEventListener("click", novoJogo);
+$("btn-back").addEventListener("click", () => { renderScores($("start-scores")); show("view-start"); });
 $("btn-fifty").addEventListener("click", usarFifty);
 $("btn-swap").addEventListener("click", usarTrocar);
 $("btn-next").addEventListener("click", () => {
@@ -316,6 +335,7 @@ $("form-name").addEventListener("submit", (e) => {
   guardarScore(nomeJogador);
   $("form-name").hidden = true;
   renderScores($("final-scores"));
+  renderScores($("start-scores"));
 });
 renderScores($("start-scores"));
 (function dicaInstalar() {

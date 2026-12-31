@@ -104,3 +104,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:18px}
 .install-dialog ol{margin:0;padding-left:22px;line-height:1.55;color:var(--muted)}
 .install-dialog ol b{color:var(--text)}
 .install-dialog .primary{width:100%;margin-top:20px;position:sticky;bottom:0}
+
+.score-item{display:block;width:100%;text-align:left;background:none;border:none;color:inherit;font:inherit;padding:6px 4px;border-radius:10px;cursor:pointer}
+.score-item:active{background:rgba(255,255,255,.07)}
+.score-open{color:var(--gold);font-size:.85em;font-weight:700}
+.scores-hint{color:var(--muted);font-size:.82rem;margin:8px 0 0}
