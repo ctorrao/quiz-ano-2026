@@ -111,6 +111,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:18px}
 .scores-hint{color:var(--muted);font-size:.82rem;margin:8px 0 0}
 
 .ranking ul{list-style:none;margin:0;padding:0}
-.ranking li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;color:var(--muted)}
+.ranking li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;color:var(--muted);font-size:.92rem;white-space:nowrap}
 .ranking li.rank-atual{background:rgba(245,197,66,.16);color:var(--text);font-weight:800;outline:1px solid rgba(245,197,66,.5)}
-.rank-pts{white-space:nowrap;font-size:.9em}
+.rank-nome{overflow:hidden;text-overflow:ellipsis}
+.rank-pts{white-space:nowrap;font-size:.88em;opacity:.85}

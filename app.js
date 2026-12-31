@@ -202,7 +202,7 @@ function renderRanking() {
   const items = [...RANKING].reverse().map((r, i) => {
     const nivel = i + 1;
     const max = i < RANKING.length - 1 ? [...RANKING].reverse()[i + 1].min - 1 : 2250;
-    return '<li class="' + (nivel === atual ? "rank-atual" : "") + '"><span>Nível ' + nivel + " · " + r.titulo + '</span><span class="rank-pts">' + r.min + "–" + max + " pts</span></li>";
+    return '<li class="' + (nivel === atual ? "rank-atual" : "") + '"><span class="rank-nome"><b>' + nivel + "</b> · " + r.titulo + '</span><span class="rank-pts">' + r.min + "–" + max + "</span></li>";
   }).join("");
   $("final-ranking").innerHTML = '<div class="scores ranking"><h3>🎖️ Níveis do ranking</h3><ul>' + items + "</ul></div>";
 }
