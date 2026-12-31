@@ -1,0 +1,294 @@
+"use strict";
+const $ = (id) => document.getElementById(id);
+const TOTAL = 15, TEMPO = 20, SCORES_KEY = "quiz-ano-2026-scores";
+
+let perguntas = [], atual = 0, pontos = 0, acertos = 0, respondidas = 0;
+let timer = null, tempoRestante = TEMPO, inicioPergunta = 0, bloqueado = false;
+let usouFifty = false, usouTrocar = false, nomeJogador = "", guardado = false;
+let audioCtx = null;
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function show(id) {
+  for (const v of ["view-start", "view-quiz", "view-final"]) $(v).hidden = v !== id;
+  window.scrollTo(0, 0);
+}
+function beep(freq, dur) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.type = "sine";
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) { /* sem som */ }
+}
+function vibrar(p) { if (navigator.vibrate) navigator.vibrate(p); }
+
+/* ---------- High scores (local) ---------- */
+function lerScores() {
+  try { return JSON.parse(localStorage.getItem(SCORES_KEY) || "[]"); } catch (e) { return []; }
+}
+function guardarScore(nome) {
+  const scores = lerScores();
+  scores.push({ nome: nome || "Anónimo", pontos, acertos, total: TOTAL, data: new Date().toISOString().slice(0, 10) });
+  scores.sort((a, b) => b.pontos - a.pontos);
+  localStorage.setItem(SCORES_KEY, JSON.stringify(scores.slice(0, 10)));
+}
+function entraTop10() {
+  const scores = lerScores();
+  return scores.length < 10 || pontos > scores[scores.length - 1].pontos;
+}
+function renderScores(el) {
+  const scores = lerScores();
+  if (!scores.length) {
+    el.innerHTML = '<div class="scores"><h3>🏆 Top 10 neste telemóvel</h3><p class="empty">Ainda sem resultados. Sê o primeiro!</p></div>';
+    return;
+  }
+  const items = scores.map((s) =>
+    "<li><b>" + escapeHtml(s.nome) + "</b> — " + s.pontos + " pts (" + s.acertos + "/" + s.total + ")</li>").join("");
+  el.innerHTML = '<div class="scores"><h3>🏆 Top 10 neste telemóvel</h3><ol>' + items + "</ol></div>";
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------- Jogo ---------- */
+function novoJogo() {
+  const pt = shuffle(PERGUNTAS.filter((q) => q.ambito === "PT"));
+  const mundo = shuffle(PERGUNTAS.filter((q) => q.ambito === "Mundo"));
+  const nPt = Math.random() < 0.5 ? 7 : 8;
+  perguntas = shuffle(pt.slice(0, nPt).concat(mundo.slice(0, TOTAL - nPt)));
+  atual = 0; pontos = 0; acertos = 0; respondidas = 0;
+  usouFifty = false; usouTrocar = false; guardado = false; nomeJogador = "";
+  $("btn-fifty").disabled = false;
+  $("btn-swap").disabled = false;
+  show("view-quiz");
+  mostrarPergunta();
+}
+function mostrarPergunta() {
+  bloqueado = false;
+  const q = perguntas[atual];
+  $("q-progress").textContent = "Pergunta " + (atual + 1) + "/" + TOTAL;
+  $("q-score").textContent = pontos + " pts";
+  $("q-scope").textContent = q.ambito === "PT" ? "🇵🇹 Portugal" : "🌍 Mundo";
+  $("q-cat").textContent = q.categoria;
+  $("q-text").textContent = q.pergunta;
+  $("q-feedback").hidden = true;
+  $("btn-next").hidden = true;
+  $("btn-fifty").hidden = false;
+  $("btn-swap").hidden = false;
+
+  const opcoes = shuffle(q.opcoes.map((texto, i) => ({ texto, certa: i === q.correta })));
+  const box = $("q-options");
+  box.innerHTML = "";
+  for (const op of opcoes) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "option";
+    b.textContent = op.texto;
+    b.dataset.certa = op.certa ? "1" : "";
+    b.addEventListener("click", () => responder(b));
+    box.appendChild(b);
+  }
+  iniciarTimer();
+}
+function iniciarTimer() {
+  clearInterval(timer);
+  tempoRestante = TEMPO;
+  inicioPergunta = Date.now();
+  atualizarTimer();
+  timer = setInterval(() => {
+    tempoRestante = TEMPO - (Date.now() - inicioPergunta) / 1000;
+    if (tempoRestante <= 0) { tempoRestante = 0; atualizarTimer(); responder(null); return; }
+    atualizarTimer();
+  }, 100);
+}
+function atualizarTimer() {
+  const bar = $("timer-bar");
+  bar.style.width = (tempoRestante / TEMPO * 100) + "%";
+  bar.classList.toggle("low", tempoRestante <= 5);
+  $("q-time").textContent = Math.ceil(tempoRestante) + "s";
+}
+function responder(btn) {
+  if (bloqueado) return;
+  bloqueado = true;
+  clearInterval(timer);
+  respondidas += 1;
+  const q = perguntas[atual];
+  const acertou = !!(btn && btn.dataset.certa);
+  let ganhos = 0;
+  if (acertou) {
+    acertos += 1;
+    ganhos = 100 + Math.round(50 * Math.max(0, tempoRestante) / TEMPO);
+    pontos += ganhos;
+    beep(880, 0.18); vibrar(40);
+  } else {
+    beep(220, 0.25); vibrar([60, 40, 60]);
+  }
+  for (const b of $("q-options").children) {
+    b.disabled = true;
+    if (b.dataset.certa) b.classList.add("correct");
+    else if (b === btn) b.classList.add("wrong");
+    else b.classList.add("dim");
+  }
+  $("q-score").textContent = pontos + " pts";
+  const fb = $("q-feedback");
+  fb.innerHTML =
+    '<div class="fb-title">' + (acertou ? "✅ Certo!" : (btn ? "❌ Não foi desta." : "⏰ Acabou o tempo!")) +
+    (ganhos ? ' <span class="fb-points">+' + ganhos + " pts</span>" : "") + "</div>" +
+    "<div>" + escapeHtml(q.contexto) + "</div>";
+  fb.hidden = false;
+  $("btn-fifty").hidden = true;
+  $("btn-swap").hidden = true;
+  $("btn-next").hidden = false;
+  $("btn-next").textContent = atual === TOTAL - 1 ? "Ver resultado 🎆" : "Seguinte →";
+}
+function usarFifty() {
+  if (bloqueado || usouFifty) return;
+  usouFifty = true;
+  $("btn-fifty").disabled = true;
+  const erradas = shuffle(Array.from($("q-options").children).filter((b) => !b.dataset.certa));
+  for (const b of erradas.slice(0, 2)) { b.disabled = true; b.classList.add("dim"); b.textContent = "—"; }
+}
+function usarTrocar() {
+  if (bloqueado || usouTrocar) return;
+  usouTrocar = true;
+  $("btn-swap").disabled = true;
+  const q = perguntas[atual];
+  const usadas = new Set(perguntas.map((p) => p.pergunta));
+  const candidatas = PERGUNTAS.filter((p) => p.ambito === q.ambito && !usadas.has(p.pergunta));
+  if (candidatas.length) perguntas[atual] = candidatas[Math.floor(Math.random() * candidatas.length)];
+  mostrarPergunta();
+}
+function fimDoJogo() {
+  show("view-final");
+  $("final-score").textContent = pontos + " pts";
+  $("final-detail").textContent = acertos + " de " + TOTAL + " respostas certas";
+  const r = acertos / TOTAL;
+  $("final-verdict").textContent =
+    r >= 0.9 ? "🏆 Memória de elefante! Dominaste 2026." :
+    r >= 0.7 ? "🎉 Excelente! Estiveste atento ao ano." :
+    r >= 0.5 ? "👏 Nada mau! 2026 teve muito que se lhe diga." :
+    r >= 0.3 ? "🙂 Foi um ano cheio… tenta outra vez!" :
+               "😅 2026 passou a correr. Nova tentativa?";
+  $("form-name").hidden = !entraTop10();
+  renderScores($("final-scores"));
+  fogosArtificio();
+}
+
+/* ---------- Partilhar imagem (story 1080×1920) ---------- */
+async function partilharImagem() {
+  const c = document.createElement("canvas");
+  c.width = 1080; c.height = 1920;
+  const x = c.getContext("2d");
+  const grad = x.createLinearGradient(0, 0, 0, 1920);
+  grad.addColorStop(0, "#26306b"); grad.addColorStop(0.6, "#0b1026"); grad.addColorStop(1, "#070a1a");
+  x.fillStyle = grad; x.fillRect(0, 0, 1080, 1920);
+  // estrelas
+  for (let i = 0; i < 160; i++) {
+    x.fillStyle = "rgba(255,255,255," + (0.25 + Math.random() * 0.75) + ")";
+    x.beginPath(); x.arc(Math.random() * 1080, Math.random() * 1920, Math.random() * 2.4 + 0.6, 0, 7); x.fill();
+  }
+  // fogos simples
+  for (const [cx, cy, cor] of [[220, 330, "#f5c542"], [860, 260, "#5b8cff"], [540, 520, "#ff7ab6"], [150, 1500, "#2ecc71"], [930, 1560, "#f5c542"]]) {
+    x.strokeStyle = cor; x.lineWidth = 5; x.globalAlpha = 0.9;
+    for (let i = 0; i < 18; i++) {
+      const a = i / 18 * Math.PI * 2, r1 = 34, r2 = 105 + Math.random() * 45;
+      x.beginPath();
+      x.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      x.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      x.stroke();
+    }
+    x.globalAlpha = 1;
+  }
+  x.textAlign = "center";
+  x.fillStyle = "#f4f6ff";
+  x.font = "800 84px system-ui, sans-serif";
+  x.fillText("🎆 Quiz do Ano", 540, 760);
+  x.fillStyle = "#f5c542";
+  x.font = "900 190px system-ui, sans-serif";
+  x.fillText("2026", 540, 950);
+  if (nomeJogador) {
+    x.fillStyle = "#aab3d6"; x.font = "600 58px system-ui, sans-serif";
+    x.fillText(nomeJogador, 540, 1080);
+  }
+  x.fillStyle = "#ffffff"; x.font = "900 150px system-ui, sans-serif";
+  x.fillText(pontos + " pts", 540, 1280);
+  x.fillStyle = "#aab3d6"; x.font = "600 60px system-ui, sans-serif";
+  x.fillText(acertos + " de " + TOTAL + " respostas certas", 540, 1380);
+  x.font = "500 44px system-ui, sans-serif";
+  x.fillText("Portugal e o Mundo · passagem de ano", 540, 1760);
+
+  const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+  const file = new File([blob], "quiz-ano-2026.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Quiz do Ano 2026", text: "Fiz " + pontos + " pontos no Quiz do Ano 2026! 🎆" }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "quiz-ano-2026.png";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- Fogos de artifício no ecrã final ---------- */
+function fogosArtificio() {
+  const c = $("fireworks"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cores = ["#f5c542", "#5b8cff", "#ff7ab6", "#2ecc71", "#ffffff"];
+  let particulas = [], lancamentos = 0;
+  function explodir() {
+    const cx = Math.random() * c.width, cy = Math.random() * c.height * 0.45 + 40;
+    const cor = cores[Math.floor(Math.random() * cores.length)];
+    for (let i = 0; i < 70; i++) {
+      const a = Math.random() * Math.PI * 2, v = Math.random() * 4.2 + 1;
+      particulas.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, cor });
+    }
+  }
+  const inicio = Date.now();
+  (function frame() {
+    x.clearRect(0, 0, c.width, c.height);
+    if (Date.now() - inicio < 3500 && lancamentos < 14 && Math.random() < 0.14) { explodir(); lancamentos++; }
+    particulas = particulas.filter((p) => p.vida > 0.02);
+    for (const p of particulas) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.vida *= 0.972;
+      x.globalAlpha = Math.max(0, p.vida);
+      x.fillStyle = p.cor;
+      x.beginPath(); x.arc(p.x, p.y, 2.4, 0, 7); x.fill();
+    }
+    x.globalAlpha = 1;
+    if (particulas.length || Date.now() - inicio < 3500) requestAnimationFrame(frame);
+    else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+/* ---------- Arranque ---------- */
+$("btn-start").addEventListener("click", novoJogo);
+$("btn-again").addEventListener("click", novoJogo);
+$("btn-fifty").addEventListener("click", usarFifty);
+$("btn-swap").addEventListener("click", usarTrocar);
+$("btn-next").addEventListener("click", () => {
+  atual += 1;
+  if (atual >= TOTAL) fimDoJogo(); else mostrarPergunta();
+});
+$("btn-share").addEventListener("click", partilharImagem);
+$("form-name").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (guardado) return;
+  guardado = true;
+  nomeJogador = $("input-name").value.trim();
+  guardarScore(nomeJogador);
+  $("form-name").hidden = true;
+  renderScores($("final-scores"));
+});
+renderScores($("start-scores"));
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

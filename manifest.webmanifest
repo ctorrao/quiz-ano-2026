@@ -1,0 +1,14 @@
+{
+  "name": "Quiz do Ano 2026",
+  "short_name": "Quiz 2026",
+  "description": "Quiz sobre os principais acontecimentos de 2026 em Portugal e no Mundo.",
+  "lang": "pt-PT",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0b1026",
+  "theme_color": "#0b1026",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

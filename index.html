@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>Quiz do Ano 2026</title>
+<meta name="description" content="Quiz sobre os principais acontecimentos de 2026 em Portugal e no Mundo.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<canvas id="fireworks" aria-hidden="true"></canvas>
+<main id="app">
+  <header>
+    <h1>🎆 Quiz do Ano <span>2026</span></h1>
+    <p class="sub">Portugal e o Mundo · 15 perguntas · 20 segundos cada</p>
+  </header>
+
+  <section id="view-start" class="card">
+    <p class="lead">Quanto te lembras do ano que passou?</p>
+    <ul class="rules">
+      <li>⏱️ <strong>20 segundos</strong> por pergunta — responder rápido dá bónus.</li>
+      <li>⭐ <strong>100 pontos</strong> por acerto, até <strong>+50</strong> de rapidez.</li>
+      <li>🛟 Duas ajudas: <strong>50:50</strong> e <strong>trocar pergunta</strong>.</li>
+      <li>🏆 O teu <strong>top 10</strong> fica guardado neste telemóvel.</li>
+    </ul>
+    <button id="btn-start" class="primary" type="button">Começar o quiz</button>
+    <div id="start-scores"></div>
+  </section>
+
+  <section id="view-quiz" class="card" hidden>
+    <div class="quiz-top">
+      <span id="q-progress">Pergunta 1/15</span>
+      <span id="q-score">0 pts</span>
+    </div>
+    <div class="timer-track"><div id="timer-bar"></div></div>
+    <div class="q-meta"><span id="q-scope" class="chip"></span><span id="q-cat" class="chip chip-cat"></span><span id="q-time"></span></div>
+    <h2 id="q-text"></h2>
+    <div id="q-options"></div>
+    <div id="q-feedback" hidden></div>
+    <div class="quiz-actions">
+      <button id="btn-fifty" class="ghost" type="button">🛟 50:50</button>
+      <button id="btn-swap" class="ghost" type="button">🔄 Trocar</button>
+      <button id="btn-next" class="primary" type="button" hidden>Seguinte →</button>
+    </div>
+  </section>
+
+  <section id="view-final" class="card" hidden>
+    <p class="final-kicker">Resultado final</p>
+    <p id="final-score"></p>
+    <p id="final-detail"></p>
+    <p id="final-verdict"></p>
+    <form id="form-name" hidden>
+      <label for="input-name">Entraste no top 10! 🎉 O teu nome (opcional):</label>
+      <div class="name-row">
+        <input id="input-name" maxlength="24" autocomplete="off" placeholder="Ex.: Ana">
+        <button class="primary" type="submit">Guardar</button>
+      </div>
+    </form>
+    <div class="final-actions">
+      <button id="btn-share" class="primary" type="button">📤 Partilhar imagem</button>
+      <button id="btn-again" class="ghost" type="button">🔁 Jogar outra vez</button>
+    </div>
+    <div id="final-scores"></div>
+  </section>
+
+  <footer>Feito para a passagem de ano · funciona offline depois de instalado</footer>
+</main>
+<script src="perguntas.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
