@@ -20,16 +20,33 @@ function show(id) {
   for (const v of ["view-start", "view-quiz", "view-final"]) $(v).hidden = v !== id;
   window.scrollTo(0, 0);
 }
-function beep(freq, dur) {
+function beep(freq, dur, atraso = 0, tipo = "sine", volume = 0.12) {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t0 = audioCtx.currentTime + atraso;
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = freq; o.type = "sine";
-    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.frequency.value = freq; o.type = tipo;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(volume, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
     o.connect(g).connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + dur);
+    o.start(t0); o.stop(t0 + dur + 0.02);
   } catch (e) { /* sem som */ }
+}
+// Certo: arpejo ascendente alegre (Mi–Sol#–Si–Mi), com brilho no fim.
+function somCerto() {
+  beep(659, 0.14, 0, "triangle", 0.16);
+  beep(831, 0.14, 0.07, "triangle", 0.16);
+  beep(988, 0.16, 0.14, "triangle", 0.16);
+  beep(1319, 0.32, 0.21, "sine", 0.18);
+  beep(2637, 0.25, 0.21, "sine", 0.05);
+}
+// Errado: dois tons descendentes graves, tipo "womp-womp".
+function somErrado() {
+  beep(233, 0.18, 0, "sawtooth", 0.07);
+  beep(175, 0.34, 0.15, "sawtooth", 0.07);
+  beep(87, 0.34, 0.15, "sine", 0.12);
 }
 function vibrar(p) { if (navigator.vibrate) navigator.vibrate(p); }
 
@@ -165,10 +182,10 @@ function responder(btn) {
     bonusStreak = sequencia >= 5 ? 20 : sequencia >= 3 ? 10 : 0;
     ganhos = 100 + Math.round(50 * Math.max(0, tempoRestante) / TEMPO) + bonusStreak;
     pontos += ganhos;
-    beep(880, 0.18); vibrar(40);
+    somCerto(); vibrar(40);
   } else {
     sequencia = 0;
-    beep(220, 0.25); vibrar([60, 40, 60]);
+    somErrado(); vibrar([60, 40, 60]);
   }
   for (const b of $("q-options").children) {
     b.disabled = true;
