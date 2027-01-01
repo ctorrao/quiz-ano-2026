@@ -64,11 +64,20 @@ function escapeHtml(s) {
 }
 
 /* ---------- Jogo ---------- */
+// Padrão fixo de dificuldade, igual em todos os jogos (9 fáceis, 6 difíceis,
+// difíceis nas posições 3, 5, 8, 10, 13 e 15), para ninguém ter vantagem
+// de streak por apanhar as difíceis agrupadas ou no fim.
+const PADRAO_DIFICULDADE = ["fácil","fácil","difícil","fácil","difícil",
+  "fácil","fácil","difícil","fácil","difícil",
+  "fácil","fácil","difícil","fácil","difícil"];
 function novoJogo() {
-  const pt = shuffle(PERGUNTAS.filter((q) => q.ambito === "PT"));
-  const mundo = shuffle(PERGUNTAS.filter((q) => q.ambito === "Mundo"));
   const nPt = Math.random() < 0.5 ? 7 : 8;
-  perguntas = shuffle(pt.slice(0, nPt).concat(mundo.slice(0, TOTAL - nPt)));
+  const ambitos = shuffle(Array(nPt).fill("PT").concat(Array(TOTAL - nPt).fill("Mundo")));
+  const pools = {};
+  for (const ambito of ["PT", "Mundo"])
+    for (const dif of ["fácil", "difícil"])
+      pools[ambito + "|" + dif] = shuffle(PERGUNTAS.filter((q) => q.ambito === ambito && q.dificuldade === dif));
+  perguntas = PADRAO_DIFICULDADE.map((dif, i) => pools[ambitos[i] + "|" + dif].pop());
   atual = 0; pontos = 0; acertos = 0; respondidas = 0; sequencia = 0; melhorSequencia = 0;
   usouFifty = false; usouTrocar = false; guardado = false;
   $("btn-fifty").disabled = false;
@@ -94,6 +103,9 @@ function mostrarPergunta() {
   $("q-score").textContent = pontos + " pts";
   $("q-scope").textContent = q.ambito === "PT" ? "🇵🇹 Portugal" : "🌍 Mundo";
   $("q-cat").textContent = q.categoria;
+  const dif = $("q-dif");
+  dif.textContent = q.dificuldade === "difícil" ? "🔴 Difícil" : "🟢 Fácil";
+  dif.className = "chip " + (q.dificuldade === "difícil" ? "chip-dificil" : "chip-facil");
   $("q-text").textContent = q.pergunta;
   $("q-feedback").hidden = true;
   $("btn-next").hidden = true;
@@ -190,7 +202,7 @@ function usarTrocar() {
   $("btn-swap").disabled = true;
   const q = perguntas[atual];
   const usadas = new Set(perguntas.map((p) => p.pergunta));
-  const candidatas = PERGUNTAS.filter((p) => p.ambito === q.ambito && !usadas.has(p.pergunta));
+  const candidatas = PERGUNTAS.filter((p) => p.ambito === q.ambito && p.dificuldade === q.dificuldade && !usadas.has(p.pergunta));
   if (candidatas.length) perguntas[atual] = candidatas[Math.floor(Math.random() * candidatas.length)];
   mostrarPergunta();
 }

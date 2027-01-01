@@ -48,6 +48,8 @@ button{font:inherit;cursor:pointer}
 .chip{background:rgba(245,197,66,.16);color:var(--gold2);border:1px solid rgba(245,197,66,.35);
   padding:1px 8px;border-radius:99px;font-size:.72rem;font-weight:750;line-height:1.5}
 .chip-cat{background:rgba(91,140,255,.16);color:#bcd2ff;border-color:rgba(91,140,255,.4)}
+.chip-facil{background:rgba(46,204,113,.16);color:#9fe8bf;border-color:rgba(46,204,113,.45)}
+.chip-dificil{background:rgba(255,90,90,.16);color:#ffb3b3;border-color:rgba(255,90,90,.45)}
 #q-time{margin-left:auto;color:var(--muted);font-weight:750;font-variant-numeric:tabular-nums}
 #q-text{font-size:1.14rem;line-height:1.28;margin:0 0 11px}
 #q-options{display:grid;gap:8px}
