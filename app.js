@@ -117,10 +117,17 @@ function iniciarTimer() {
   clearInterval(timer);
   tempoRestante = TEMPO;
   inicioPergunta = Date.now();
+  let ultimoTick = TEMPO;
   atualizarTimer();
   timer = setInterval(() => {
     tempoRestante = TEMPO - (Date.now() - inicioPergunta) / 1000;
     if (tempoRestante <= 0) { tempoRestante = 0; atualizarTimer(); responder(null); return; }
+    const segundos = Math.ceil(tempoRestante);
+    if (segundos <= 5 && segundos < ultimoTick) {
+      ultimoTick = segundos;
+      beep(segundos === 1 ? 1320 : 990, 0.09);
+      vibrar(15);
+    }
     atualizarTimer();
   }, 100);
 }
