@@ -21,10 +21,11 @@ h1 span{color:var(--gold)}
   box-shadow:0 18px 40px rgba(0,0,0,.35);
 }
 .lead{font-size:1.15rem;font-weight:650;margin:0 0 12px}
-.rules{margin:0 0 16px;padding:0;list-style:none;color:var(--muted);line-height:1.45}
-.rules li{display:flex;gap:9px;align-items:baseline;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
-.rules li:last-child{border-bottom:0}
-.rules-ico{width:34px;text-align:center;flex:none;white-space:nowrap}
+.rules{margin:0 0 16px;color:var(--muted);line-height:1.45}
+.rules-grupo{margin:12px 0 3px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:850}
+.rules-grupo:first-child{margin-top:2px}
+.rules ul{margin:0;padding:0;list-style:none}
+.rules li{margin:2px 0}
 .rules strong{color:var(--text)}
 button{font:inherit;cursor:pointer}
 .primary{
