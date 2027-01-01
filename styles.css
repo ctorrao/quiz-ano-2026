@@ -21,7 +21,10 @@ h1 span{color:var(--gold)}
   box-shadow:0 18px 40px rgba(0,0,0,.35);
 }
 .lead{font-size:1.15rem;font-weight:650;margin:0 0 12px}
-.rules{margin:0 0 18px;padding-left:2px;list-style:none;color:var(--muted);line-height:1.55}
+.rules{margin:0 0 16px;padding:0;list-style:none;color:var(--muted);line-height:1.45}
+.rules li{display:flex;gap:9px;align-items:baseline;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+.rules li:last-child{border-bottom:0}
+.rules-ico{width:34px;text-align:center;flex:none;white-space:nowrap}
 .rules strong{color:var(--text)}
 button{font:inherit;cursor:pointer}
 .primary{
